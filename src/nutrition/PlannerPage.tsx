@@ -140,6 +140,8 @@ export function PlannerPage({
   const hasTraining = scope === "week" ? trainingDays.length > 0 : dayType === "training";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  /** Shown under the Générer button, even when an older plan is displayed below. */
+  const [genError, setGenError] = useState("");
   const [replacing, setReplacing] = useState<string | null>(null);
 
   /** Replaces one meal: the others stay, the new one completes their apports, the shopping list is redone. */
@@ -172,7 +174,7 @@ export function PlannerPage({
 
   const generate = async () => {
     setLoading(true);
-    setError("");
+    setGenError("");
     try {
       const res =
         scope === "week"
@@ -211,7 +213,7 @@ export function PlannerPage({
       setCurrent(created);
       setSelectedDay(0);
     } catch (e) {
-      setError(`La génération a échoué. Réessaie dans un instant. (${(e as Error).message})`);
+      setGenError(`La génération a échoué. Réessaie dans un instant. (${(e as Error).message})`);
     } finally {
       setLoading(false);
     }
@@ -302,7 +304,7 @@ export function PlannerPage({
         <button className="primary" onClick={generate} disabled={loading}>
           {loading ? "Je réfléchis…" : "Générer"}
         </button>
-        {error && !plan && <p className="error">{error}</p>}
+        {genError && <p className="error">{genError}</p>}
       </div>
 
       {history.length > 0 && (
@@ -367,7 +369,7 @@ export function PlannerPage({
         </div>
       )}
 
-      {error && plan && <p className="error">{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       {week && day && dayPlan &&
         dayPlan.meals.map((m, k) => {

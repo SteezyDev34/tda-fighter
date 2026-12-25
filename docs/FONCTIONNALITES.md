@@ -162,7 +162,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Retour sur la dernière section et le dernier onglet ouverts | ✅ |
 | Base de connaissances : lecture des .md du dossier Google Drive « TDA Fighter - Nutrition » | 🧪 |
 | Bascule automatique sur un autre modèle d'IA si une question est refusée | 🧪 |
-| IA en 3 niveaux : Claude Code sur le Mac mini d'abord (abonnement Claude, via un relais sécurisé), l'API Claude si le Mac ne répond pas, des règles sans IA en dernier (étapes, plan de semaine, bilan, rangement des captures) ; le coach et les repas n'ont pas de version sans IA | 🧪 (relais à installer sur le Mac) |
+| IA en 3 niveaux : Claude Code sur le Mac mini d'abord (abonnement Claude, via un relais sécurisé), l'API Claude si le Mac ne répond pas, des règles sans IA en dernier (étapes, plan de semaine, bilan, rangement des captures) ; le coach et les repas n'ont pas de version sans IA | ✅ (relais installé sur le Mac mini le 25/12/2026) |
 | Synchronisation entre appareils : données gardées en ligne (Upstash Redis sur Vercel), appareil relié avec le code d'accès de l'app (base Upstash reliée au projet Vercel le 28/10/2026) | ✅ |
 | Reprise automatique des données déjà saisies sur chaque appareil, fusionnées sans rien perdre à la première synchro | ✅ |
 | Fonctionne hors ligne : les changements partent au retour du réseau | ✅ |

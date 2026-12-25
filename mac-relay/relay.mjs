@@ -90,7 +90,11 @@ async function runClaude({ system, prompt, schema, effort, model, stream }, onTe
     ];
     if (model) args.push("--model", model);
     if (EFFORTS.has(effort)) args.push("--effort", effort);
-    if (schema) args.push("--json-schema", JSON.stringify(schema));
+    if (schema) {
+      // Claude Code's validator doesn't know the draft 2020-12 meta-schema that zod announces.
+      const { $schema, ...rest } = schema;
+      args.push("--json-schema", JSON.stringify(rest));
+    }
     if (stream) args.push("--verbose", "--include-partial-messages");
 
     // The subscription must be used: an API key in the environment would take precedence.
