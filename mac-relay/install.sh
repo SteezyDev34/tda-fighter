@@ -11,6 +11,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 command -v node >/dev/null || { echo "Node.js manquant : installe-le depuis https://nodejs.org puis relance."; exit 1; }
 command -v claude >/dev/null || { echo "Claude Code manquant : installe-le (https://code.claude.com) puis relance."; exit 1; }
 
+# launchd doesn't load the Terminal's PATH (nvm, Homebrew): keep the full path of node.
+NODE_BIN="$(command -v node)"
+
 mkdir -p "$DIR" "$HOME/Library/LaunchAgents"
 cp "$HERE/relay.mjs" "$DIR/relay.mjs"
 
@@ -38,8 +41,10 @@ cat > "$PLIST" <<PLIST
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string><string>-lc</string>
-    <string>set -a; source "$ENV_FILE"; set +a; exec node "$DIR/relay.mjs"</string>
+    <string>set -a; source "$ENV_FILE"; set +a; exec "$NODE_BIN" "$DIR/relay.mjs"</string>
   </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>$(dirname "$NODE_BIN"):$(dirname "$(command -v claude)"):/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/tdaf-relay.log</string>
