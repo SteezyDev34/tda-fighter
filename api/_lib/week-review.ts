@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { aiDownMessage, buildSystem, generate } from "./_lib/claude.js";
+import { aiDownMessage, buildSystem, generate } from "./claude.js";
 
 const ReviewSchema = z.object({
   summary: z.string(),
@@ -10,10 +10,11 @@ const ReviewSchema = z.object({
 });
 
 /**
- * Weekly food review. The app computes the figures (regularity, skipped meals, water,
- * energy, sport); the AI reads them with the journal and gives advice based on the trends.
+ * Weekly food review, served by api/daily-report.ts (kind "week") to stay under the 12 functions
+ * of the Hobby plan. The app computes the figures (regularity, skipped meals, water, energy, sport);
+ * the AI reads them with the journal and gives advice based on the trends.
  */
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export async function weekReview(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).send("POST uniquement");
   const { figures, profile, journal } = req.body as {
     /** Text from describeWeek: the week's figures, day by day. */

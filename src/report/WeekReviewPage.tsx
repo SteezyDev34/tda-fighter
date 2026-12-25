@@ -29,10 +29,10 @@ export function WeekReviewPage({ profile, journal }: NutritionState) {
     setLoading(true);
     const weekJournal = journal.filter((e) => e.date >= stats.start && e.date <= stats.end);
     try {
-      const res = await fetch("/api/week-review", {
+      const res = await fetch("/api/daily-report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ figures: describeWeek(stats, profile.targets), profile, journal: weekJournal }),
+        body: JSON.stringify({ kind: "week", figures: describeWeek(stats, profile.targets), profile, journal: weekJournal }),
       });
       if (!res.ok) throw new Error(await res.text());
       const r = (await res.json()) as WeekReview;
