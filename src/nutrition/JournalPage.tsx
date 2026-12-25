@@ -3,7 +3,7 @@ import { today } from "../lib/storage";
 import { Agenda } from "../lib/Agenda";
 import { DailyIntake } from "./DailyIntake";
 import { FoodPicker } from "./FoodPicker";
-import { MEAL_SLOTS, type JournalEntry, type LoggedMeal, type MealSlot } from "./types";
+import { MEAL_SLOTS, NUTRIENTS, type JournalEntry, type LoggedMeal, type MealSlot, type Nutrients } from "./types";
 import type { NutritionState } from "./useNutrition";
 
 /** Guess the meal slot from the current hour so logging is one step. */
@@ -59,6 +59,41 @@ function GeneratedMeal({ logged }: { logged: LoggedMeal }) {
   );
 }
 
+/** Corrects a line's calories and macros by hand. */
+function EditEntry({ entry, onSave, onClose }: { entry: JournalEntry; onSave: (n: Nutrients) => void; onClose: () => void }) {
+  const [values, setValues] = useState<Nutrients>(entry.nutrients);
+  return (
+    <form
+      className="stack tight"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(values);
+        onClose();
+      }}
+    >
+      <div className="row wrap">
+        {NUTRIENTS.map((n) => (
+          <label key={n.key} className="stack tight">
+            <span className="small">{n.label} ({n.unit})</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={Math.round(values[n.key] * 10) / 10}
+              onChange={(e) => setValues({ ...values, [n.key]: Number(e.target.value) || 0 })}
+            />
+          </label>
+        ))}
+      </div>
+      <div className="row">
+        <button className="primary">Enregistrer</button>
+        <button type="button" className="link" onClick={onClose}>Annuler</button>
+      </div>
+    </form>
+  );
+}
+
 /** Saves the foods of one meal under a name, to log them again in one tap. */
 function SaveMeal({ entries, onSave }: { entries: JournalEntry[]; onSave: (name: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -94,6 +129,7 @@ export function JournalPage({
   journal,
   addEntries,
   removeEntry,
+  updateEntry,
   recentFoods,
   rememberFood,
   customFoods,
@@ -105,6 +141,7 @@ export function JournalPage({
 }: NutritionState) {
   const [slot, setSlot] = useState<MealSlot>(currentSlot);
   const [date, setDate] = useState(today);
+  const [editing, setEditing] = useState<string | null>(null);
   const isToday = date === today();
   const todays = journal.filter((e) => e.date === date);
   const hour = new Date().getHours();
@@ -169,9 +206,16 @@ export function JournalPage({
                       <div key={e.id} className="entry stack tight">
                         <div className="row between">
                           <span>{e.description}</span>
-                          <button className="link" onClick={() => removeEntry(e.id)}>Retirer</button>
+                          <span className="row">
+                            <button className="link" onClick={() => setEditing(editing === e.id ? null : e.id)}>Corriger</button>
+                            <button className="link" onClick={() => removeEntry(e.id)}>Retirer</button>
+                          </span>
                         </div>
-                        <span className="small muted">{macroLine(e)}</span>
+                        {editing === e.id ? (
+                          <EditEntry entry={e} onSave={(n) => updateEntry(e.id, n)} onClose={() => setEditing(null)} />
+                        ) : (
+                          <span className="small muted">{macroLine(e)}</span>
+                        )}
                       </div>
                     ))}
                 </div>

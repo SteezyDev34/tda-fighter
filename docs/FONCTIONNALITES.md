@@ -21,6 +21,7 @@ Dernière mise à jour : 25/12/2026
 | Enregistrer un repas (plusieurs aliments) sous un nom et le retrouver dans la recherche « Mes repas » | ✅ |
 | Graphique des apports du jour comparés aux objectifs, mis à jour à chaque aliment noté | ✅ |
 | Détail par repas au survol ou au tap sur une barre du graphique | ✅ |
+| Corriger à la main les calories et macros d'un aliment noté (bouton « Corriger ») | ✅ |
 | Un repas généré ajouté au journal garde son nom, ses apports, sa recette et l'explication de l'IA (bouton « Recette et explication ») | ✅ |
 | Agenda : revoir l'historique jour par jour (semaine, flèches, choix d'une date), avec les calories de chaque jour | ✅ |
 | Noter un aliment oublié sur un jour passé | ✅ |

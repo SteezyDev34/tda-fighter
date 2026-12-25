@@ -6,6 +6,7 @@ import {
   type JournalEntry,
   type LoggedMeal,
   type MealPlan,
+  type Nutrients,
   type NutritionProfile,
   type RecentFood,
   type SavedMeal,
@@ -78,6 +79,9 @@ export function useNutrition() {
   const addLoggedMeal = (meal: LoggedMeal) => setLoggedMeals((m) => [meal, ...m]);
 
   const removeEntry = (id: string) => setJournal((j) => j.filter((e) => e.id !== id));
+  /** Hand correction of a line's apports. */
+  const updateEntry = (id: string, nutrients: Nutrients) =>
+    setJournal((j) => j.map((e) => (e.id === id ? { ...e, nutrients } : e)));
 
   const saveMeal = (name: string, entries: JournalEntry[]) =>
     setSavedMeals((m) => [
@@ -95,6 +99,7 @@ export function useNutrition() {
     journal,
     addEntries,
     removeEntry,
+    updateEntry,
     recentFoods,
     rememberFood,
     customFoods,
