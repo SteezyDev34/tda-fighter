@@ -40,7 +40,7 @@ cat > "$PLIST" <<PLIST
   <key>Label</key><string>com.tdafighter.relay</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/bin/zsh</string><string>-lc</string>
+    <string>/bin/bash</string><string>-c</string>
     <string>set -a; source "$ENV_FILE"; set +a; exec "$NODE_BIN" "$DIR/relay.mjs"</string>
   </array>
   <key>EnvironmentVariables</key>
