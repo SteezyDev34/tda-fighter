@@ -51,7 +51,7 @@ Dernière mise à jour : 25/12/2026
 | Questions suggérées pour démarrer | ✅ |
 | Mise en forme des réponses (gras et titres affichés proprement) | ✅ |
 | Historique des conversations : les reprendre plus tard, en démarrer une nouvelle, en supprimer | ✅ |
-| Ajouter un aliment au journal ou à la liste de courses depuis le chat | 📋 |
+| Ajouter un aliment au journal ou à la liste de courses depuis le chat (boutons sous les propositions du coach en liste à puces ; le journal reçoit l'aliment sans apports, à corriger) | ✅ |
 
 ### Écran Critères
 | Fonctionnalité | Statut |

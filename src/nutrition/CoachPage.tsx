@@ -1,5 +1,7 @@
 import { Fragment, useState } from "react";
 import { recentJournal, usePersisted, type NutritionState } from "./useNutrition";
+import { today } from "../lib/storage";
+import type { MealSlot } from "./types";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -39,13 +41,27 @@ function CoachText({ text }: { text: string }) {
   );
 }
 
+/** The foods the coach lists as bullet points, bold markers removed. */
+function suggestedItems(text: string) {
+  return text
+    .split("\n")
+    .map((l) => l.match(/^\s*[-*•]\s+(.+)$/)?.[1]?.replace(/\*\*/g, "").trim())
+    .filter((x): x is string => Boolean(x));
+}
+
+/** Hour-based slot for a line added from the coach. */
+function nowSlot(): MealSlot {
+  const h = new Date().getHours();
+  return h < 10 ? "breakfast" : h < 12 ? "morning_snack" : h < 15 ? "lunch" : h < 18 ? "afternoon_snack" : "dinner";
+}
+
 const SUGGESTIONS = [
   "J'ai une fringale, qu'est-ce que je peux manger ?",
   "Qu'est-ce qui me manque aujourd'hui ?",
   "Une idée de dîner rapide avec ce que j'ai déjà mangé ?",
 ];
 
-export function CoachPage({ journal, profile }: NutritionState) {
+export function CoachPage({ journal, profile, plan, setPlan, addEntries }: NutritionState) {
   const [conversations, setConversations] = usePersisted<Conversation[]>("coach-conversations", []);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -142,9 +158,42 @@ export function CoachPage({ journal, profile }: NutritionState) {
       )}
       <div className="stack">
         {messages.map((m, i) => (
-          <div key={i} className={`bubble ${m.role}`}>
-            {m.content ? <CoachText text={m.content} /> : "…"}
-          </div>
+          <Fragment key={i}>
+            <div className={`bubble ${m.role}`}>
+              {m.content ? <CoachText text={m.content} /> : "…"}
+            </div>
+            {m.role === "assistant" && !(busy && i === messages.length - 1) &&
+              suggestedItems(m.content).map((item, j) => (
+                <div key={j} className="row wrap">
+                  <span className="small">{item}</span>
+                  <button
+                    className="link"
+                    onClick={() =>
+                      addEntries([
+                        {
+                          date: today(),
+                          slot: nowSlot(),
+                          description: item,
+                          nutrients: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+                        },
+                      ])
+                    }
+                  >
+                    Ajouter au journal
+                  </button>
+                  <button
+                    className="link"
+                    disabled={!plan}
+                    title={plan ? undefined : "Crée d'abord une liste de courses dans Repas"}
+                    onClick={() =>
+                      plan && setPlan({ ...plan, shopping: [...plan.shopping, { item, quantity: "", aisle: "Divers", checked: false, manual: true }] })
+                    }
+                  >
+                    Ajouter aux courses
+                  </button>
+                </div>
+              ))}
+          </Fragment>
         ))}
       </div>
       <form
