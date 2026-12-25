@@ -166,6 +166,7 @@ const server = createServer(async (req, res) => {
   }
   if (!authorized(req)) {
     bad++;
+    console.error(`${new Date().toISOString()} refusé : mauvais secret`);
     res.writeHead(401).end();
     return;
   }

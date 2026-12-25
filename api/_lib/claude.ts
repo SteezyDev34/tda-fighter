@@ -71,10 +71,11 @@ export type AiSource = "claude-code" | "api";
 type Effort = "low" | "medium" | "high";
 type System = string | Anthropic.TextBlockParam[];
 
-const RELAY_URL = process.env.CLAUDE_CODE_RELAY_URL?.replace(/\/$/, "");
-const RELAY_SECRET = process.env.CLAUDE_CODE_RELAY_SECRET;
+const RELAY_URL = process.env.CLAUDE_CODE_RELAY_URL?.trim().replace(/\/+$/, "");
+// Trimmed: a pasted value often ends with a space or a line break.
+const RELAY_SECRET = process.env.CLAUDE_CODE_RELAY_SECRET?.trim();
 /** The Mac must answer this fast, or the API takes over. */
-const HEALTH_TIMEOUT_MS = 2500;
+const HEALTH_TIMEOUT_MS = 4000;
 const RELAY_TIMEOUT_MS = 150_000;
 
 const systemText = (system: System) => (typeof system === "string" ? system : system.map((b) => b.text).join("\n\n"));
@@ -86,13 +87,24 @@ const relayFetch = (path: string, init: RequestInit, timeout: number) =>
     signal: AbortSignal.timeout(timeout),
   });
 
+/** Why the Mac didn't answer, for GET /api/chat (never the secret itself). */
+export let relayProblem = "";
+
 /** "absent" when no Mac is set up, else whether it answers right now. */
 export async function relayStatus(): Promise<"absent" | "joignable" | "injoignable"> {
   if (!RELAY_URL || !RELAY_SECRET) return "absent";
   try {
     const res = await relayFetch("/health", { method: "GET" }, HEALTH_TIMEOUT_MS);
+    relayProblem = res.ok
+      ? ""
+      : res.status === 401
+        ? "secret refusé par le Mac (CLAUDE_CODE_RELAY_SECRET différent de celui du Mac)"
+        : `le Mac a répondu ${res.status}`;
     return res.ok ? "joignable" : "injoignable";
-  } catch {
+  } catch (err) {
+    const e = err as Error & { cause?: { code?: string } };
+    relayProblem =
+      e.name === "TimeoutError" ? `pas de réponse en ${HEALTH_TIMEOUT_MS / 1000} s` : `${e.message}${e.cause?.code ? ` (${e.cause.code})` : ""}`;
     return "injoignable";
   }
 }

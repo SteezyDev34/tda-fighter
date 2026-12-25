@@ -1,9 +1,16 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { buildSystem, relayStatus, streamText } from "./_lib/claude.js";
+import { buildSystem, relayProblem, relayStatus, streamText } from "./_lib/claude.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // GET: is Claude Code on the Mac mini reachable? (no separate function: Vercel Hobby allows 12)
-  if (req.method === "GET") return res.json({ claudeCode: await relayStatus() });
+  if (req.method === "GET") {
+    const claudeCode = await relayStatus();
+    return res.json({
+      claudeCode,
+      ...(relayProblem && { raison: relayProblem }),
+      ...(claudeCode !== "absent" && { adresse: process.env.CLAUDE_CODE_RELAY_URL?.trim() }),
+    });
+  }
   if (req.method !== "POST") return res.status(405).send("POST uniquement");
   const { messages, profile, journal } = req.body;
 
