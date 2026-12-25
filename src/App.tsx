@@ -7,6 +7,7 @@ import { PlannerPage } from "./nutrition/PlannerPage";
 import { ProfilePage } from "./nutrition/ProfilePage";
 import { useNutrition } from "./nutrition/useNutrition";
 import { ReportPage } from "./report/ReportPage";
+import { WeekReviewPage } from "./report/WeekReviewPage";
 import { ExercisesPage } from "./sport/ExercisesPage";
 import { SportPage } from "./sport/SportPage";
 import { NowPage } from "./tasks/NowPage";
@@ -44,7 +45,10 @@ const SECTIONS: { id: string; label: string; icon: string; tabs: Tab[] }[] = [
     id: "report",
     label: "Bilan",
     icon: "📊",
-    tabs: [{ id: "day", label: "Jour", Page: ReportPage }],
+    tabs: [
+      { id: "day", label: "Jour", Page: ReportPage },
+      { id: "week", label: "Semaine", Page: WeekReviewPage },
+    ],
   },
   {
     id: "tasks",

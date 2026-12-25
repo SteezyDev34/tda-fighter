@@ -2,6 +2,7 @@ import { useState } from "react";
 import { today } from "../lib/storage";
 import { Agenda } from "../lib/Agenda";
 import { DailyIntake } from "./DailyIntake";
+import { DayCheckIn } from "./DayCheckIn";
 import { FoodPicker } from "./FoodPicker";
 import { MEAL_SLOTS, NUTRIENTS, type JournalEntry, type LoggedMeal, type MealSlot, type Nutrients } from "./types";
 import type { NutritionState } from "./useNutrition";
@@ -152,6 +153,7 @@ export function JournalPage({
       <h1>{isToday ? "Journal du jour" : "Journal"}</h1>
       <Agenda date={date} marks={kcalByDay(journal)} onChange={setDate} />
       <DailyIntake entries={todays} targets={profile.targets} />
+      <DayCheckIn date={date} />
 
       {isToday && missed.length > 0 && (
         <div className="card stack tight" role="status">

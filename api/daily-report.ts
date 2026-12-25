@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import type { SportSession } from "../src/sport/types";
 import { aiDownMessage, buildSystem, generate } from "./_lib/claude.js";
+import { weekReview } from "./_lib/week-review.js";
 
 const ReportSchema = z.object({
   summary: z.string(),
@@ -27,6 +28,8 @@ const describeSession = (s: SportSession & { kcal?: number; kcalEstimated?: bool
 /** End-of-day report: what was eaten and the training done, read together. */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).send("POST uniquement");
+  // The weekly review shares this function (Hobby plan: 12 functions at most).
+  if ((req.body as { kind?: string } | undefined)?.kind === "week") return weekReview(req, res);
   const { date, profile, journal, sessions } = req.body as {
     date: string;
     profile: Parameters<typeof buildSystem>[0];
