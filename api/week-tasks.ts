@@ -1,7 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { client, MODEL } from "./_lib/claude.js";
+import { generate } from "./_lib/claude.js";
 
 const PlanSchema = z.object({
   summary: z.string(),
@@ -54,30 +53,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } · ${t.estimate ? `${t.estimate} min` : "sans estimation"}${t.due ? ` · échéance ${t.due}` : ""}`;
 
   try {
-    const response = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "medium", format: zodOutputFormat(PlanSchema) },
+    const { output, source } = await generate({
+      maxTokens: 16000,
+      effort: "medium",
+      schema: PlanSchema,
       system: SYSTEM,
-      messages: [
-        {
-          role: "user",
-          content: `Nous sommes le ${today}. Mes disponibilités pour les tâches :
+      prompt: `Nous sommes le ${today}. Mes disponibilités pour les tâches :
 ${days.map((d) => `- ${d.date} (${d.label}) : ${d.hours} h`).join("\n")}
 
 ${goals?.length ? `Mes objectifs de la semaine par projet (à servir en priorité) :\n${goals.map((g) => `- ${g.project} : ${g.goal}`).join("\n")}\n\n` : ""}Mes tâches triées :
 ${tasks.map(describe).join("\n")}`,
-        },
-      ],
     });
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
+    res.setHeader("X-AI-Source", source);
+    if (!output) {
       return res.status(502).send("Aucun plan généré.");
     }
     // Only known tasks, each once.
     const known = new Set(tasks.map((t) => t.id));
     const seen = new Set<string>();
     const keep = (id: string) => known.has(id) && !seen.has(id) && seen.add(id);
-    const plan = response.parsed_output;
+    const plan = output;
     res.json({
       ...plan,
       days: plan.days.filter((d) => days.some((x) => x.date === d.date)).map((d) => ({ ...d, taskIds: d.taskIds.filter(keep) })),

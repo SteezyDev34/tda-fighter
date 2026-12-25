@@ -1,8 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { SuggestedMeal } from "../src/nutrition/types";
-import { buildSystem, client, MODEL } from "./_lib/claude.js";
+import { buildSystem, generate } from "./_lib/claude.js";
 import { MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
 import { slotLabel } from "./_lib/shared.js";
 
@@ -33,15 +32,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const targetTimes = Math.max(1, Number(req.body.targetTimes) || 1);
 
   try {
-    const response = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "medium", format: zodOutputFormat(ReplaceSchema) },
+    const { output, source } = await generate({
+      maxTokens: 16000,
+      effort: "medium",
+      schema: ReplaceSchema,
       system: await buildSystem(profile, journal),
-      messages: [
-        {
-          role: "user",
-          content: `Je n'aime pas ce repas, propose-m'en un autre pour le même moment (${slotLabel(target.slot)}, slot "${target.slot}") :
+      prompt: `Je n'aime pas ce repas, propose-m'en un autre pour le même moment (${slotLabel(target.slot)}, slot "${target.slot}") :
 ${describe(target)}
 
 C'est un ${dayType === "rest" ? "jour de repos" : "jour d'entraînement"}. Les autres repas de la journée sont gardés tels quels :
@@ -57,14 +53,13 @@ Recettes simples, 5 étapes max. Dans "why", une phrase.
 Puis refais la liste de courses complète de tout le plan, regroupée par rayon, avec ces repas et ce nombre de fois :
 - le nouveau repas : ${targetTimes} fois
 ${shoppingMeals.map(({ meal, times }) => `- ${describe(meal)} : ${times} fois`).join("\n")}`,
-        },
-      ],
     });
+    res.setHeader("X-AI-Source", source);
 
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
+    if (!output) {
       return res.status(502).send("Aucun repas généré.");
     }
-    const { meal, shopping } = response.parsed_output;
+    const { meal, shopping } = output;
     res.json({ meal, shopping: shopping.map((s) => ({ ...s, checked: false })) });
   } catch (err) {
     console.error(err);

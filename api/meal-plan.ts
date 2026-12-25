@@ -1,8 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { MealSlot } from "../src/nutrition/types";
-import { buildSystem, client, MODEL } from "./_lib/claude.js";
+import { buildSystem, generate } from "./_lib/claude.js";
 import { MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
 import { slotLabel } from "./_lib/shared.js";
 
@@ -19,28 +18,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   };
 
   try {
-    const response = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "medium", format: zodOutputFormat(PlanSchema) },
+    const { output, source } = await generate({
+      maxTokens: 16000,
+      effort: "medium",
+      schema: PlanSchema,
       system: await buildSystem(profile, journal),
-      messages: [
-        {
-          role: "user",
-          content: `Propose un repas pour : ${slots.map(slotLabel).join(", ")}.
+      prompt: `Propose un repas pour : ${slots.map(slotLabel).join(", ")}.
 Aujourd'hui est un ${dayType === "rest" ? "jour de repos (sans entraînement)" : "jour d'entraînement"} : utilise les apports prévus pour ce type de jour dans le protocole (jour training ou jour repos ; jour « on » ou « off » pour les diets cycliques).
 ${scheduleText(schedule, dayType !== "rest")}
 ${METHOD}
 Recettes simples, 5 étapes max. Dans "why", explique en une phrase pourquoi ce repas me convient.
 Puis fais la liste de courses de tous ces repas : quantités additionnées, regroupées par rayon.`,
-        },
-      ],
     });
+    res.setHeader("X-AI-Source", source);
 
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
+    if (!output) {
       return res.status(502).send("Aucun plan généré.");
     }
-    const plan = response.parsed_output;
+    const plan = output;
     res.json({ meals: plan.meals, shopping: plan.shopping.map((s) => ({ ...s, checked: false })) });
   } catch (err) {
     console.error(err);

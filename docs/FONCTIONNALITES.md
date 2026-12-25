@@ -3,7 +3,7 @@
 Mis à jour à chaque nouvelle fonctionnalité demandée.
 Statuts : ✅ codé · 🧪 codé, IA à brancher · 🎨 prototype seulement · 📋 prévu
 
-Dernière mise à jour : 28/10/2026
+Dernière mise à jour : 25/12/2026
 
 ## Nutrition
 
@@ -67,6 +67,7 @@ Dernière mise à jour : 28/10/2026
 |---|---|
 | Bilan quotidien : apports du jour face aux objectifs, repas non notés, séances et calories dépensées | ✅ |
 | Avis du coach sur la journée (réussi, à ajuster, une action pour demain), croisant nutrition et sport, gardé par jour | 🧪 |
+| Si l'IA ne répond pas : bilan simple calculé depuis les totaux du jour et les objectifs | ✅ |
 
 ### À venir
 | Fonctionnalité | Statut |
@@ -83,6 +84,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Prochaine micro-étape mise en avant, sous-tâches à cocher | ✅ |
 | Minuteur focus 5 / 15 / 25 min, temps enregistré dans ClickUp | ✅ |
 | Bouton « Je bloque » : découper en micro-étapes (IA, ajoutées en sous-tâches), juste 5 minutes, reporter à demain, passer à une autre | 🧪 |
+| Si l'IA ne répond pas : micro-étapes types proposées quand même | ✅ |
 | Bouton « C'est fait » avec message d'encouragement et série | ✅ |
 
 ### Onglet Aujourd'hui
@@ -105,6 +107,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Estimation du temps de chaque tâche (enregistrée dans ClickUp), marge TDAH de 50 % | ✅ |
 | Heures disponibles par jour, 70 % planifiés pour garder de la marge, jauge « ce qui tient » | ✅ |
 | Plan de la semaine par l'IA (objectifs des projets, priorités, échéances, règle 1-3-5, énergie) avec conseils et tâches mises de côté | 🧪 |
+| Si l'IA ne répond pas : plan fait sans IA avec les mêmes règles (Eisenhower, échéances, marge de 50 %, 70 % des heures) | ✅ |
 | Application du plan : chaque tâche reçoit son jour comme échéance dans ClickUp | ✅ |
 | Tâches datées mises de côté (« Pas cette semaine ») décalées automatiquement au lundi suivant | ✅ |
 | Envoi du plan dans Google Agenda : un bloc par tâche (durée avec marge) dans les créneaux libres des heures de travail, une couleur par projet | 🧪 |
@@ -159,6 +162,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Retour sur la dernière section et le dernier onglet ouverts | ✅ |
 | Base de connaissances : lecture des .md du dossier Google Drive « TDA Fighter - Nutrition » | 🧪 |
 | Bascule automatique sur un autre modèle d'IA si une question est refusée | 🧪 |
+| IA en 3 niveaux : Claude Code sur le Mac mini d'abord (abonnement Claude, via un relais sécurisé), l'API Claude si le Mac ne répond pas, des règles sans IA en dernier (étapes, plan de semaine, bilan, rangement des captures) ; le coach et les repas n'ont pas de version sans IA | 🧪 (relais à installer sur le Mac) |
 | Synchronisation entre appareils : données gardées en ligne (Upstash Redis sur Vercel), appareil relié avec le code d'accès de l'app (base Upstash reliée au projet Vercel le 28/10/2026) | ✅ |
 | Reprise automatique des données déjà saisies sur chaque appareil, fusionnées sans rien perdre à la première synchro | ✅ |
 | Fonctionne hors ligne : les changements partent au retour du réseau | ✅ |

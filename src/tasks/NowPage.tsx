@@ -4,6 +4,7 @@ import { usePersisted } from "../nutrition/useNutrition";
 import { Gate, SyncLine } from "./parts";
 import { priorityRank, type CuTask } from "./types";
 import { dayOf, dueLabel, msOf, navigate, streak, useTasksState } from "./useTasks";
+import { OFFLINE_NOTE, offlineSteps } from "../lib/offline";
 
 interface Timer {
   taskId: string;
@@ -121,8 +122,9 @@ function Blocked({
       });
       if (!res.ok) throw new Error(await res.text());
       setSteps(((await res.json()) as { steps: string[] }).steps);
-    } catch (e) {
-      setError(`Le découpage a échoué. (${(e as Error).message})`);
+    } catch {
+      setSteps(offlineSteps(task.name));
+      setError(OFFLINE_NOTE);
     } finally {
       setBusy(false);
     }
@@ -141,13 +143,14 @@ function Blocked({
     return (
       <div className="card stack">
         <span className="label">Micro-étapes proposées</span>
+        {error && <p className="small muted">{error}</p>}
         <ol className="session-exercises">
           {steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
         <button className="primary" onClick={addSteps} disabled={busy}>
           {busy ? "Ajout dans ClickUp…" : "Ajouter comme sous-tâches dans ClickUp"}
         </button>
-        <button className="link" onClick={() => setSteps(null)}>Annuler</button>
+        <button className="link" onClick={() => { setSteps(null); setError(""); }}>Annuler</button>
       </div>
     );
   }
