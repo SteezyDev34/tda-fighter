@@ -16,6 +16,9 @@ function currentSlot(): MealSlot {
   return "dinner";
 }
 
+/** Hour after which a meal counts as passed, for the gentle reminder. */
+const SLOT_END: Record<MealSlot, number> = { breakfast: 10, morning_snack: 12, lunch: 15, afternoon_snack: 18, dinner: 22 };
+
 const macroLine = ({ nutrients: n }: JournalEntry) =>
   `${Math.round(n.kcal)} kcal · P ${Math.round(n.protein)} g · G ${Math.round(n.carbs)} g · L ${Math.round(n.fat)} g`;
 
@@ -104,12 +107,29 @@ export function JournalPage({
   const [date, setDate] = useState(today);
   const isToday = date === today();
   const todays = journal.filter((e) => e.date === date);
+  const hour = new Date().getHours();
+  const missed = MEAL_SLOTS.filter((m) => hour >= SLOT_END[m.id] && !todays.some((e) => e.slot === m.id));
 
   return (
     <section className="stack">
       <h1>{isToday ? "Journal du jour" : "Journal"}</h1>
       <Agenda date={date} marks={kcalByDay(journal)} onChange={setDate} />
       <DailyIntake entries={todays} targets={profile.targets} />
+
+      {isToday && missed.length > 0 && (
+        <div className="card stack tight" role="status">
+          <span>
+            Petit rappel : {missed.length === 1 ? "ce repas n'est pas encore noté" : "ces repas ne sont pas encore notés"}. Pas de souci, ça prend un tap.
+          </span>
+          <div className="row wrap">
+            {missed.map((m) => (
+              <button key={m.id} type="button" className="chip" onClick={() => setSlot(m.id)}>
+                Noter : {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="card stack">
         <label htmlFor="slot">Repas</label>
