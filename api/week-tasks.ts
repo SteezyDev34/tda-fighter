@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { generate } from "./_lib/claude.js";
+import { aiDownMessage, generate } from "./_lib/claude.js";
 
 const PlanSchema = z.object({
   summary: z.string(),
@@ -80,6 +80,6 @@ ${tasks.map(describe).join("\n")}`,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Le coach est indisponible.");
+    res.status(503).send(aiDownMessage(err, "Le plan de la semaine est indisponible"));
   }
 }

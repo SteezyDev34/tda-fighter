@@ -89,10 +89,14 @@ export function CoachPage({ journal, profile }: NutritionState) {
         answer += decoder.decode(value, { stream: true });
         setMessages([...history, { role: "assistant", content: answer }]);
       }
-    } catch {
+    } catch (e) {
+      const why = (e as Error).message;
       setMessages([
         ...history,
-        { role: "assistant", content: "Je n'ai pas pu répondre. Vérifie ta connexion et renvoie ta question." },
+        {
+          role: "assistant",
+          content: why && !why.startsWith("Failed to fetch") ? why : "Je n'ai pas pu répondre. Vérifie ta connexion et renvoie ta question.",
+        },
       ]);
     } finally {
       setBusy(false);

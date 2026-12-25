@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import type { SuggestedMeal } from "../src/nutrition/types";
-import { buildSystem, generate } from "./_lib/claude.js";
+import { aiDownMessage, buildSystem, generate } from "./_lib/claude.js";
 import { MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
 import { slotLabel } from "./_lib/shared.js";
 
@@ -63,6 +63,6 @@ ${shoppingMeals.map(({ meal, times }) => `- ${describe(meal)} : ${times} fois`).
     res.json({ meal, shopping: shopping.map((s) => ({ ...s, checked: false })) });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Le générateur est indisponible.");
+    res.status(503).send(aiDownMessage(err, "Le générateur est indisponible"));
   }
 }
