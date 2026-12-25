@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import { aiDownMessage, buildSystem, generate } from "./_lib/claude.js";
-import { MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
+import { avoidText, MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
 
 const WeekSchema = z.object({
   types: z.array(
@@ -27,7 +27,8 @@ interface Day {
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).send("POST uniquement");
-  const { days, schedule, profile, journal } = req.body as {
+  const { days, schedule, profile, journal, avoid } = req.body as {
+    avoid?: string[];
     days: Day[];
     schedule?: Schedule;
     profile: Parameters<typeof buildSystem>[0];
@@ -52,6 +53,7 @@ Dans "days", associe chaque date à l'index (à partir de 0) d'une journée type
 ${scheduleText(schedule, days.some((d) => d.training))}
 Ces horaires de séance ne valent que pour les journées types d'entraînement ; les jours de repos, place les repas selon le lever seulement.
 ${METHOD}
+${avoidText(avoid)}
 Recettes simples, 3 étapes max. Dans "why", une phrase courte.
 Puis fais la liste de courses de toute la semaine : additionne les quantités selon le nombre de jours où chaque journée type revient, regroupées par rayon.`,
     });

@@ -53,3 +53,11 @@ et "quantity" le précise (ex. « 200 g cuit ») ;
 "search" un nom simple et générique pour le trouver dans Open Food Facts (ex. « amandes », « blanc de poulet », « riz basmati »).
 Dans "apports", écris les apports du repas, par exemple « 2 TP + 1 BH + 1 MM + BG ».
 Varie par rapport à ce que j'ai mangé ces derniers jours et respecte mes goûts, allergies, budget et temps.`;
+
+/** Meals already proposed in recent plans, so a fresh Claude Code run doesn't repeat itself. */
+export function avoidText(avoid: unknown) {
+  const names = Array.isArray(avoid) ? avoid.filter((x): x is string => typeof x === "string").slice(0, 40) : [];
+  return names.length
+    ? `Repas déjà proposés dans mes derniers plans, à NE PAS reproposer (change de protéine, de féculent, de légumes et de recette) :\n${names.map((n) => `- ${n}`).join("\n")}`
+    : "";
+}

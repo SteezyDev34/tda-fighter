@@ -164,14 +164,15 @@ function structured(result) {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://relay");
   tick();
-  if (bad >= MAX_BAD_PER_MINUTE || count >= MAX_PER_MINUTE) {
-    res.writeHead(429).end();
-    return;
-  }
+  // Wrong secrets (often bots scanning the public address) never block the app's own requests.
   if (!authorized(req)) {
     bad++;
-    console.error(`${new Date().toISOString()} refusé : mauvais secret`);
-    res.writeHead(401).end();
+    if (bad <= MAX_BAD_PER_MINUTE) console.error(`${new Date().toISOString()} refusé : mauvais secret`);
+    res.writeHead(bad > MAX_BAD_PER_MINUTE ? 429 : 401).end();
+    return;
+  }
+  if (count >= MAX_PER_MINUTE) {
+    res.writeHead(429).end();
     return;
   }
   count++;
