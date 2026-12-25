@@ -30,6 +30,20 @@ if (SECRET.length < 32) {
 
 let running = 0;
 
+// At most 30 requests and 20 wrong secrets a minute, whoever sends them.
+const MAX_PER_MINUTE = 30;
+const MAX_BAD_PER_MINUTE = 20;
+let windowStart = Date.now();
+let count = 0;
+let bad = 0;
+const tick = () => {
+  if (Date.now() - windowStart > 60_000) {
+    windowStart = Date.now();
+    count = 0;
+    bad = 0;
+  }
+};
+
 const authorized = (req) => {
   const given = Buffer.from(req.headers.authorization ?? "");
   const expected = Buffer.from(`Bearer ${SECRET}`);
@@ -65,6 +79,8 @@ async function runClaude({ system, prompt, schema, effort, model, stream }, onTe
       "--output-format", stream ? "stream-json" : "json",
       "--system-prompt-file", systemFile,
       "--tools", "",
+      // Removes every remaining tool too (MCP servers, built-in servers): Claude can only write text.
+      "--disallowedTools", "*",
       "--strict-mcp-config",
       "--disable-slash-commands",
       "--no-session-persistence",
@@ -142,10 +158,17 @@ function structured(result) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://relay");
+  tick();
+  if (bad >= MAX_BAD_PER_MINUTE || count >= MAX_PER_MINUTE) {
+    res.writeHead(429).end();
+    return;
+  }
   if (!authorized(req)) {
+    bad++;
     res.writeHead(401).end();
     return;
   }
+  count++;
   if (req.method === "GET" && url.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ ok: true, running }));
     return;
