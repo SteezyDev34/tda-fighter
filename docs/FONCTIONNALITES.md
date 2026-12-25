@@ -163,4 +163,5 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Reprise automatique des données déjà saisies sur chaque appareil, fusionnées sans rien perdre à la première synchro | ✅ |
 | Fonctionne hors ligne : les changements partent au retour du réseau | ✅ |
 | Si le stockage en ligne ne répond pas, la raison exacte (base archivée, mauvais jeton…) s'affiche dans le menu | ✅ |
+| Signal quotidien (tâche planifiée Vercel à 6 h UTC) qui garde la base Upstash gratuite active, pour qu'elle ne soit plus archivée après 14 jours sans usage | ✅ |
 | Notifications de rappel | 📋 |
