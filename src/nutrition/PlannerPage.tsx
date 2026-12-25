@@ -172,6 +172,17 @@ export function PlannerPage({
     }
   };
 
+  /** Names of the meals of the last plans: sent so the new plan is different. */
+  const recentMeals = () =>
+    [
+      ...new Set(
+        history
+          .slice(0, 6)
+          .flatMap((p) => [...p.meals, ...(p.week?.types.flatMap((t) => t.meals) ?? [])])
+          .map((m) => m.name),
+      ),
+    ].slice(0, 40);
+
   const generate = async () => {
     setLoading(true);
     setGenError("");
@@ -186,6 +197,7 @@ export function PlannerPage({
                 schedule,
                 profile,
                 journal: recentJournal(journal),
+                avoid: recentMeals(),
               }),
             })
           : await fetch("/api/meal-plan", {
@@ -197,6 +209,7 @@ export function PlannerPage({
                 schedule,
                 profile,
                 journal: recentJournal(journal),
+                avoid: recentMeals(),
               }),
             });
       if (!res.ok) throw new Error(await res.text());
