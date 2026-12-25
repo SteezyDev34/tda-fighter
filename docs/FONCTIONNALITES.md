@@ -24,7 +24,7 @@ Dernière mise à jour : 25/12/2026
 | Un repas généré ajouté au journal garde son nom, ses apports, sa recette et l'explication de l'IA (bouton « Recette et explication ») | ✅ |
 | Agenda : revoir l'historique jour par jour (semaine, flèches, choix d'une date), avec les calories de chaque jour | ✅ |
 | Noter un aliment oublié sur un jour passé | ✅ |
-| Rappel doux si un repas n'est pas noté | 📋 |
+| Rappel doux si un repas n'est pas noté : sur le journal du jour, les repas passés sans rien de noté s'affichent avec un bouton « Noter » (dans l'app, sans notification) | ✅ |
 
 ### Écran Repas et courses
 | Fonctionnalité | Statut |
