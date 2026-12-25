@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { offlineWeekPlan } from "../lib/offline";
 import { shiftDate, today } from "../lib/storage";
 import { usePersisted } from "../nutrition/useNutrition";
 import { colorHex } from "./colors";
@@ -137,31 +138,33 @@ export function WeekPage() {
   const buildPlan = async () => {
     setBusy(true);
     setError("");
+    const request = {
+      today: today(),
+      days: days.map((d) => ({ date: d, label: dayName(d), hours: hours[weekday(d)] ?? 0 })),
+      goals: projects
+        .filter((p) => week.goals?.[p.id]?.trim())
+        .map((p) => ({ project: p.name, goal: week.goals![p.id] })),
+      tasks: picked.map((x) => ({
+        id: x.id,
+        name: x.name,
+        list: t.pathOf(x),
+        domain: t.domainOf(x.spaceId),
+        ...week.picked[x.id],
+        estimate: estimateMin(x),
+        due: x.due ? dayOf(x.due) : undefined,
+      })),
+    };
     try {
       const res = await fetch("/api/week-tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          today: today(),
-          days: days.map((d) => ({ date: d, label: dayName(d), hours: hours[weekday(d)] ?? 0 })),
-          goals: projects
-            .filter((p) => week.goals?.[p.id]?.trim())
-            .map((p) => ({ project: p.name, goal: week.goals![p.id] })),
-          tasks: picked.map((x) => ({
-            id: x.id,
-            name: x.name,
-            list: t.pathOf(x),
-            domain: t.domainOf(x.spaceId),
-            ...week.picked[x.id],
-            estimate: estimateMin(x),
-            due: x.due ? dayOf(x.due) : undefined,
-          })),
-        }),
+        body: JSON.stringify(request),
       });
       if (!res.ok) throw new Error(await res.text());
       set({ plan: (await res.json()) as Plan, applied: false });
-    } catch (e) {
-      setError(`Le plan n'a pas pu être construit. (${(e as Error).message})`);
+    } catch {
+      // Neither Claude Code nor the API answered: same rules, without AI.
+      set({ plan: offlineWeekPlan(request.days, request.tasks), applied: false });
     } finally {
       setBusy(false);
     }

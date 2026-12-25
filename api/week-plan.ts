@@ -1,7 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { buildSystem, client, MODEL } from "./_lib/claude.js";
+import { buildSystem, generate } from "./_lib/claude.js";
 import { MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
 
 const WeekSchema = z.object({
@@ -36,15 +35,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   };
 
   try {
-    const response = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 20000,
-      output_config: { effort: "medium", format: zodOutputFormat(WeekSchema) },
+    const { output, source } = await generate({
+      maxTokens: 20000,
+      effort: "medium",
+      schema: WeekSchema,
       system: await buildSystem(profile, journal),
-      messages: [
-        {
-          role: "user",
-          content: `Prépare mes repas de la semaine, comme la fiche « Mon plan de repas de la semaine » des ressources.
+      prompt: `Prépare mes repas de la semaine, comme la fiche « Mon plan de repas de la semaine » des ressources.
 Les jours :
 ${days.map((d) => `- ${d.date} (${d.weekday}) : ${d.training ? "jour d'entraînement" : "jour de repos"}`).join("\n")}
 
@@ -58,14 +54,13 @@ Ces horaires de séance ne valent que pour les journées types d'entraînement ;
 ${METHOD}
 Recettes simples, 3 étapes max. Dans "why", une phrase courte.
 Puis fais la liste de courses de toute la semaine : additionne les quantités selon le nombre de jours où chaque journée type revient, regroupées par rayon.`,
-        },
-      ],
     });
+    res.setHeader("X-AI-Source", source);
 
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
+    if (!output) {
       return res.status(502).send("Aucun plan généré.");
     }
-    const week = response.parsed_output;
+    const week = output;
     res.json({
       meals: [],
       shopping: week.shopping.map((s) => ({ ...s, checked: false })),

@@ -1,8 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { SportSession } from "../src/sport/types";
-import { buildSystem, client, MODEL } from "./_lib/claude.js";
+import { buildSystem, generate } from "./_lib/claude.js";
 
 const ReportSchema = z.object({
   summary: z.string(),
@@ -37,15 +36,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   };
 
   try {
-    const response = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 8000,
-      output_config: { effort: "medium", format: zodOutputFormat(ReportSchema) },
+    const { output, source } = await generate({
+      maxTokens: 8000,
+      effort: "medium",
+      schema: ReportSchema,
       system: await buildSystem(profile, journal),
-      messages: [
-        {
-          role: "user",
-          content: `Fais le bilan de ma journée du ${date}, en croisant ce que j'ai mangé (journal, lignes de cette date) et le sport fait.
+      prompt: `Fais le bilan de ma journée du ${date}, en croisant ce que j'ai mangé (journal, lignes de cette date) et le sport fait.
 
 Sport ce jour-là :
 ${sessions.length ? sessions.map(describeSession).join("\n") : "- aucune séance (jour de repos)"}
@@ -58,14 +54,13 @@ Les calories dépensées estimées sont approximatives (±20 %).
 - "wins" : 1 à 3 choses réussies, concrètes.
 - "improve" : 0 à 3 points à ajuster, formulés comme des actions, sans culpabiliser.
 - "tomorrow" : une seule action simple pour demain.`,
-        },
-      ],
     });
+    res.setHeader("X-AI-Source", source);
 
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
+    if (!output) {
       return res.status(502).send("Aucun bilan généré.");
     }
-    res.json(response.parsed_output);
+    res.json(output);
   } catch (err) {
     console.error(err);
     res.status(500).send("Le coach est indisponible.");

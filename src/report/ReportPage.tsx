@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Agenda } from "../lib/Agenda";
+import { offlineReport } from "../lib/offline";
 import { shiftDate, today } from "../lib/storage";
 import { DailyIntake } from "../nutrition/DailyIntake";
 import { MEAL_SLOTS } from "../nutrition/types";
@@ -57,8 +58,10 @@ export function ReportPage({ profile, journal }: NutritionState) {
       if (!res.ok) throw new Error(await res.text());
       const r = (await res.json()) as Omit<Report, "at">;
       setReports((all) => ({ ...all, [date]: { ...r, at: new Date().toISOString() } }));
-    } catch (e) {
-      setError(`Le bilan n'a pas pu être fait. Réessaie dans un instant. (${(e as Error).message})`);
+    } catch {
+      // Neither Claude Code nor the API answered: a report from the totals, without AI.
+      const r = offlineReport(eaten, profile.targets, missing.map((m) => m.label.toLowerCase()), ofDay.length > 0);
+      setReports((all) => ({ ...all, [date]: { ...r, at: new Date().toISOString() } }));
     } finally {
       setLoading(false);
     }
