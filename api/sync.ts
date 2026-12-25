@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { redis, redisEnv } from "./_lib/redis.js";
 
 /** One stored value: `t` is when it was edited on the device, `s` when the server received it. */
 interface Entry {
@@ -8,25 +9,6 @@ interface Entry {
 }
 
 const HASH = "tdaf:data";
-
-/** Upstash Redis over its REST API (variables set by the Vercel integration, or by Upstash directly). */
-function redisEnv() {
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url?.trim() && token?.trim() ? { url: url.trim(), token: token.trim() } : null;
-}
-
-async function redis<T>(command: (string | number)[]): Promise<T> {
-  const { url, token } = redisEnv()!;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-  });
-  const data = (await res.json()) as { result?: T; error?: string };
-  if (!res.ok || data.error) throw new Error(data.error ?? `Redis ${res.status}`);
-  return data.result as T;
-}
 
 async function readAll() {
   const flat = await redis<string[]>(["HGETALL", HASH]);
@@ -41,6 +23,7 @@ async function readAll() {
  * For each value, the latest edit wins.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === "GET") return keepAlive(req, res);
   if (req.method !== "POST") return res.status(405).send("POST uniquement");
   const missing = [
     !redisEnv() && "la base Upstash Redis (KV_REST_API_URL et KV_REST_API_TOKEN)",
@@ -84,6 +67,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.json({ cursor, values: out });
   } catch (err) {
     console.error(err);
-    return res.status(502).send("Le stockage en ligne ne répond pas.");
+    // The reason is shown in the app, so it can be fixed without opening the Vercel logs.
+    return res.status(502).send(`Le stockage en ligne ne répond pas (${(err as Error).message}).`);
+  }
+}
+
+/**
+ * GET, called once a day by Vercel (vercel.json, "crons"): one small write keeps the free
+ * Upstash database active, since Upstash archives it after 14 days without any request.
+ * Kept in this file because the Hobby plan allows at most 12 functions.
+ */
+async function keepAlive(req: VercelRequest, res: VercelResponse) {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (secret && req.headers.authorization !== `Bearer ${secret}`) return res.status(401).send("Non autorisé.");
+  if (!redisEnv()) return res.status(503).send("Ce déploiement ne voit pas la base Upstash Redis.");
+  try {
+    await redis(["SET", "tdaf:keepalive", new Date().toISOString()]);
+    return res.send("Base Upstash gardée active.");
+  } catch (err) {
+    console.error(err);
+    return res.status(502).send(`Le stockage en ligne ne répond pas (${(err as Error).message}).`);
   }
 }
