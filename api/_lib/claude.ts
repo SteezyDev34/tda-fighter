@@ -142,6 +142,7 @@ export async function generate<T extends z.ZodType>(opts: {
       return { output: parsed.data, source: "claude-code" };
     } catch (err) {
       console.error("Claude Code indisponible, passage à l'API :", err);
+      relayProblem = `Claude Code a échoué : ${(err as Error).message}`.slice(0, 400);
     }
   }
   const response = await client.messages.parse({
@@ -206,6 +207,7 @@ export async function streamText(opts: {
       throw new Error("réponse vide");
     } catch (err) {
       console.error("Claude Code indisponible pour le coach :", err);
+      relayProblem = `Claude Code a échoué : ${(err as Error).message}`.slice(0, 400);
       if (started) return { source: "claude-code", refused: false };
     }
   }
@@ -232,7 +234,7 @@ export async function streamText(opts: {
  */
 export function aiDownMessage(err: unknown, what: string) {
   const text = String((err as Error)?.message ?? err);
-  const mac = RELAY_URL ? `le Mac mini ne répond pas (${relayProblem || "raison inconnue"})` : "Claude Code n'est pas configuré";
+  const mac = RELAY_URL ? `le Mac mini n'a pas abouti (${relayProblem || "raison inconnue"})` : "Claude Code n'est pas configuré";
   const api = /credit|billing|balance/i.test(text)
     ? "l'API Claude n'a plus de crédit"
     : /401|authentication|api.key/i.test(text)
