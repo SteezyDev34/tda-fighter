@@ -23,6 +23,7 @@ async function readAll() {
  * For each value, the latest edit wins.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === "GET") return keepAlive(req, res);
   if (req.method !== "POST") return res.status(405).send("POST uniquement");
   const missing = [
     !redisEnv() && "la base Upstash Redis (KV_REST_API_URL et KV_REST_API_TOKEN)",
@@ -67,6 +68,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (err) {
     console.error(err);
     // The reason is shown in the app, so it can be fixed without opening the Vercel logs.
+    return res.status(502).send(`Le stockage en ligne ne répond pas (${(err as Error).message}).`);
+  }
+}
+
+/**
+ * GET, called once a day by Vercel (vercel.json, "crons"): one small write keeps the free
+ * Upstash database active, since Upstash archives it after 14 days without any request.
+ * Kept in this file because the Hobby plan allows at most 12 functions.
+ */
+async function keepAlive(req: VercelRequest, res: VercelResponse) {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (secret && req.headers.authorization !== `Bearer ${secret}`) return res.status(401).send("Non autorisé.");
+  if (!redisEnv()) return res.status(503).send("Ce déploiement ne voit pas la base Upstash Redis.");
+  try {
+    await redis(["SET", "tdaf:keepalive", new Date().toISOString()]);
+    return res.send("Base Upstash gardée active.");
+  } catch (err) {
+    console.error(err);
     return res.status(502).send(`Le stockage en ligne ne répond pas (${(err as Error).message}).`);
   }
 }
