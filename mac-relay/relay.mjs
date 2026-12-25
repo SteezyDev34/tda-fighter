@@ -79,8 +79,9 @@ async function runClaude({ system, prompt, schema, effort, model, stream }, onTe
       "--output-format", stream ? "stream-json" : "json",
       "--system-prompt-file", systemFile,
       "--tools", "",
-      // Removes every remaining tool too (MCP servers, built-in servers): Claude can only write text.
-      "--disallowedTools", "*",
+      // Also removes every MCP tool (built-in servers included). "*" would also block the
+      // internal tool Claude Code uses to return structured JSON.
+      "--disallowedTools", "mcp__*",
       "--strict-mcp-config",
       "--disable-slash-commands",
       "--no-session-persistence",
