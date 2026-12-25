@@ -26,6 +26,7 @@ Dernière mise à jour : 25/12/2026
 | Agenda : revoir l'historique jour par jour (semaine, flèches, choix d'une date), avec les calories de chaque jour | ✅ |
 | Noter un aliment oublié sur un jour passé | ✅ |
 | Rappel doux si un repas n'est pas noté : sur le journal du jour, les repas passés sans rien de noté s'affichent avec un bouton « Noter » (dans l'app, sans notification) | ✅ |
+| Eau et énergie du jour : verres d'eau (« + 1 verre », objectif 8) et énergie en un tap (de « À plat » à « Au top »), gardés par jour pour le bilan de la semaine | ✅ |
 
 ### Écran Repas et courses
 | Fonctionnalité | Statut |
@@ -70,10 +71,14 @@ Dernière mise à jour : 25/12/2026
 | Avis du coach sur la journée (réussi, à ajuster, une action pour demain), croisant nutrition et sport, gardé par jour | 🧪 |
 | Si l'IA ne répond pas : bilan simple calculé depuis les totaux du jour et les objectifs | ✅ |
 
-### À venir
+### Onglet Semaine
 | Fonctionnalité | Statut |
 |---|---|
-| Bilan de la semaine : régularité, repas sautés, hydratation | 📋 |
+| Bilan de la semaine (7 jours, flèches pour les semaines passées) : régularité des repas jour par jour, repas les plus souvent sautés, moyennes de calories et protéines face aux objectifs | ✅ |
+| Hydratation de la semaine : verres par jour, moyenne, jours où l'objectif est atteint | ✅ |
+| Lien avec l'énergie et le sport : énergie les jours de sport et sans sport, les jours réguliers et quand des repas manquent | ✅ |
+| Conseils du coach tirés des tendances, sans culpabiliser (tendances, conseils, une chose à viser), gardés par semaine | 🧪 |
+| Si l'IA ne répond pas : conseils simples calculés depuis les chiffres de la semaine | ✅ |
 
 ## Tâches
 Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est enregistré. Il faut CLICKUP_TOKEN et TDAF_ACCESS_CODE dans Vercel.
