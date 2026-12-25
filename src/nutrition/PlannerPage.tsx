@@ -239,7 +239,27 @@ export function PlannerPage({
       shopping: plan.shopping.map((s, j) => (j === i ? { ...s, checked: !s.checked } : s)),
     });
 
-  const aisles = plan ? [...new Set(plan.shopping.map((s) => s.aisle))] : [];
+  const toggleHome = (i: number) =>
+    plan &&
+    setPlan({
+      ...plan,
+      shopping: plan.shopping.map((s, j) => (j === i ? { ...s, home: !s.home } : s)),
+    });
+
+  const [newItem, setNewItem] = useState("");
+  const [newAisle, setNewAisle] = useState("Divers");
+  const addItem = () => {
+    const item = newItem.trim();
+    if (!plan || !item) return;
+    setPlan({ ...plan, shopping: [...plan.shopping, { item, quantity: "", aisle: newAisle.trim() || "Divers", checked: false, manual: true }] });
+    setNewItem("");
+  };
+  const removeItem = (i: number) => plan && setPlan({ ...plan, shopping: plan.shopping.filter((_, j) => j !== i) });
+
+  const toBuy = plan ? plan.shopping.filter((s) => !s.home) : [];
+  const aisles = [...new Set(toBuy.map((s) => s.aisle))];
+  const aisleChoices = [...new Set([...(plan?.shopping.map((s) => s.aisle) ?? []), "Divers"])];
+  const atHome = plan ? plan.shopping.map((s, i) => ({ s, i })).filter(({ s }) => s.home) : [];
   const week = plan?.week;
   const day = week?.days[selectedDay];
   const dayPlan = day ? week.types[day.type] : undefined;
@@ -454,22 +474,55 @@ export function PlannerPage({
           />
         ))}
 
-      {plan && plan.shopping.length > 0 && (
+      {plan && (
         <div className="card stack">
           <h2>Liste de courses{week ? " de la semaine" : ""}</h2>
           {aisles.map((aisle) => (
             <div key={aisle}>
               <span className="label">{aisle}</span>
               {plan.shopping.map((s, i) =>
-                s.aisle === aisle ? (
-                  <label key={i} className={`row check ${s.checked ? "done" : ""}`}>
-                    <input type="checkbox" checked={s.checked} onChange={() => toggle(i)} />
-                    <span>{s.quantity} {s.item}</span>
-                  </label>
+                s.aisle === aisle && !s.home ? (
+                  <div key={i} className="row">
+                    <label className={`row check ${s.checked ? "done" : ""}`}>
+                      <input type="checkbox" checked={s.checked} onChange={() => toggle(i)} />
+                      <span>{s.quantity} {s.item}</span>
+                    </label>
+                    {s.manual ? (
+                      <button className="link" onClick={() => removeItem(i)}>Retirer</button>
+                    ) : (
+                      <button className="link" onClick={() => toggleHome(i)}>J'en ai déjà</button>
+                    )}
+                  </div>
                 ) : null,
               )}
             </div>
           ))}
+          <form
+            className="row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addItem();
+            }}
+          >
+            <input aria-label="Article à ajouter" placeholder="Ajouter un article" value={newItem} onChange={(e) => setNewItem(e.target.value)} />
+            <select aria-label="Rayon" value={newAisle} onChange={(e) => setNewAisle(e.target.value)}>
+              {aisleChoices.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+            <button type="submit" className="primary" disabled={!newItem.trim()}>Ajouter</button>
+          </form>
+          {atHome.length > 0 && (
+            <div>
+              <span className="label">Déjà à la maison</span>
+              {atHome.map(({ s, i }) => (
+                <div key={i} className="row">
+                  <span className="done">{s.quantity} {s.item}</span>
+                  <button className="link" onClick={() => toggleHome(i)}>À acheter</button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>
