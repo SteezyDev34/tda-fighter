@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { buildSystem, relayProblem, relayStatus, streamText } from "./_lib/claude.js";
+import { aiDownMessage, buildSystem, relayProblem, relayStatus, streamText } from "./_lib/claude.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // GET: is Claude Code on the Mac mini reachable? (no separate function: Vercel Hobby allows 12)
@@ -30,7 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.end();
   } catch (err) {
     console.error(err);
-    if (!res.headersSent) res.status(500).send("Le coach est indisponible.");
+    if (!res.headersSent) res.status(503).send(aiDownMessage(err, "Le coach est indisponible"));
     else res.end();
   }
 }

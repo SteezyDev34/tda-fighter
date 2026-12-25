@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { generate } from "./_lib/claude.js";
+import { aiDownMessage, generate } from "./_lib/claude.js";
 
 const StepsSchema = z.object({ steps: z.array(z.string()) });
 
@@ -36,6 +36,6 @@ Chaque étape commence par un verbe d'action, 12 mots maximum, sans numérotatio
     res.json({ steps: output.steps.slice(0, 7) });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Le découpage est indisponible.");
+    res.status(503).send(aiDownMessage(err, "Le découpage est indisponible"));
   }
 }

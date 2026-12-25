@@ -225,3 +225,18 @@ export async function streamText(opts: {
   const final = await stream.finalMessage();
   return { source: "api", refused: final.stop_reason === "refusal" };
 }
+
+/**
+ * Message shown when no AI answered: says why (Mac off, API without credit)
+ * instead of a bare "unavailable".
+ */
+export function aiDownMessage(err: unknown, what: string) {
+  const text = String((err as Error)?.message ?? err);
+  const mac = RELAY_URL ? `le Mac mini ne répond pas (${relayProblem || "raison inconnue"})` : "Claude Code n'est pas configuré";
+  const api = /credit|billing|balance/i.test(text)
+    ? "l'API Claude n'a plus de crédit"
+    : /401|authentication|api.key/i.test(text)
+      ? "la clé de l'API Claude est refusée"
+      : "l'API Claude a échoué";
+  return `${what} : ${mac}, et ${api}.`;
+}

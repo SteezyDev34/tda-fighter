@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import type { SportSession } from "../src/sport/types";
-import { buildSystem, generate } from "./_lib/claude.js";
+import { aiDownMessage, buildSystem, generate } from "./_lib/claude.js";
 
 const ReportSchema = z.object({
   summary: z.string(),
@@ -63,6 +63,6 @@ Les calories dépensées estimées sont approximatives (±20 %).
     res.json(output);
   } catch (err) {
     console.error(err);
-    res.status(500).send("Le coach est indisponible.");
+    res.status(503).send(aiDownMessage(err, "Le bilan est indisponible"));
   }
 }

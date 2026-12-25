@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { generate } from "./_lib/claude.js";
+import { aiDownMessage, generate } from "./_lib/claude.js";
 
 const SortSchema = z.object({
   listId: z.string(),
@@ -47,6 +47,6 @@ Tâche notée : ${text.trim()}`,
     res.json({ ...out, listId, due, name: out.name.trim() || text.trim() });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Le rangement automatique est indisponible.");
+    res.status(503).send(aiDownMessage(err, "Le rangement automatique est indisponible"));
   }
 }

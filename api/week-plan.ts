@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { buildSystem, generate } from "./_lib/claude.js";
+import { aiDownMessage, buildSystem, generate } from "./_lib/claude.js";
 import { MealSchema, METHOD, scheduleText, ShoppingSchema, type Schedule } from "./_lib/plan.js";
 
 const WeekSchema = z.object({
@@ -68,6 +68,6 @@ Puis fais la liste de courses de toute la semaine : additionne les quantités se
     });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Le générateur est indisponible.");
+    res.status(503).send(aiDownMessage(err, "Le générateur est indisponible"));
   }
 }
