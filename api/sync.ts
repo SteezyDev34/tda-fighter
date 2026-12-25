@@ -18,13 +18,25 @@ function redisEnv() {
 
 async function redis<T>(command: (string | number)[]): Promise<T> {
   const { url, token } = redisEnv()!;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-  });
-  const data = (await res.json()) as { result?: T; error?: string };
-  if (!res.ok || data.error) throw new Error(data.error ?? `Redis ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(command),
+    });
+  } catch (e) {
+    // No answer at all: the database was archived or deleted, or the address is wrong.
+    throw new Error(`Upstash injoignable (${(e as Error).cause ?? (e as Error).message})`);
+  }
+  const text = await res.text();
+  let data: { result?: T; error?: string } = {};
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // not JSON: kept as text below
+  }
+  if (!res.ok || data.error) throw new Error(`Upstash ${res.status} : ${data.error ?? text.slice(0, 200)}`);
   return data.result as T;
 }
 
@@ -84,6 +96,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.json({ cursor, values: out });
   } catch (err) {
     console.error(err);
-    return res.status(502).send("Le stockage en ligne ne répond pas.");
+    // The reason is shown in the app, so it can be fixed without opening the Vercel logs.
+    return res.status(502).send(`Le stockage en ligne ne répond pas (${(err as Error).message}).`);
   }
 }
