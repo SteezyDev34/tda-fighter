@@ -96,6 +96,10 @@ export interface ShoppingItem {
   quantity: string;
   aisle: string;
   checked: boolean;
+  /** Already at home: kept apart, not to buy. */
+  home?: boolean;
+  /** Added by hand, not by the meals. */
+  manual?: boolean;
 }
 
 /** A week built from a few typical days, like the resources' weekly meal plan sheet. */

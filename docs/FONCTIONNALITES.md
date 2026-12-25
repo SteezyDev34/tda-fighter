@@ -35,12 +35,12 @@ Dernière mise à jour : 25/12/2026
 | Choix « jour d'entraînement » ou « jour de repos » avant de générer, pour appliquer les bons apports du protocole | ✅ |
 | Heure du lever et heure de la séance : chaque repas généré affiche son heure conseillée (2 à 5 h entre deux prises, rien de lourd juste avant le sport, une prise protéinée après) ; les heures sont gardées sur l'appareil | 🧪 |
 | Repas composés selon la méthode des apports (TP, BH, MM, E, BG) et les quantités de « 1 apport » des ressources, apports affichés sur chaque repas | 🧪 |
-| Liste de courses générée depuis les repas, regroupée par rayon, cochable | 🧪 |
+| Liste de courses générée depuis les repas, quantités additionnées, regroupée par rayon, cochable, avec ajout manuel d'articles | ✅ |
 | Historique des plans générés (journée, repas, semaine) : une nouvelle génération n'efface plus l'ancienne, je peux rouvrir ou supprimer un plan | ✅ |
 | Bouton « Ajouter au journal » sur un repas généré : chaque ingrédient est retrouvé dans Open Food Facts, je vérifie le produit et les grammes, je choisis le jour et le repas, puis j'ajoute (et je peux le rajouter si je l'ai retiré) | ✅ |
 | Quantités des repas générés en poids cuit (comme dans les ressources), avec le choix cru / cuit à l'ajout au journal : les apports sont recalculés selon le produit trouvé (riz cru ou cuit…) | 🧪 |
 | « Changer ce repas » : regénérer un seul repas qui ne plaît pas, en gardant les autres ; le nouveau complète leurs apports et la liste de courses est refaite (aussi dans le plan de la semaine) | 🧪 |
-| Retirer de la liste ce que j'ai déjà à la maison | 📋 |
+| Retirer de la liste ce que j'ai déjà à la maison (bouton « J'en ai déjà », remis avec « À acheter ») | ✅ |
 
 ### Écran Coach
 | Fonctionnalité | Statut |
