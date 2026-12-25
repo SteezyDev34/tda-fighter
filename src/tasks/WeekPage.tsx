@@ -6,7 +6,7 @@ import { colorHex } from "./colors";
 import { CaptureBox } from "./CaptureBox";
 import { DomainFilter, Gate, SyncLine } from "./parts";
 import type { CuTask } from "./types";
-import { dayOf, dueLabel, msOf, useTasksState } from "./useTasks";
+import { dayOf, dueLabel, isOnHold, msOf, useTasksState } from "./useTasks";
 import {
   BUFFER,
   dayName,
@@ -83,7 +83,7 @@ export function WeekPage() {
 
   useEffect(() => t.ensureFresh(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const open = t.tasks.filter((x) => !x.closed && !x.parent && t.inFilter(x));
+  const open = t.tasks.filter((x) => !x.closed && !isOnHold(x) && !x.parent && t.inFilter(x));
   const byId = (id: string) => t.tasks.find((x) => x.id === id);
   const picked = open.filter((x) => week.picked[x.id]);
   const last = days[days.length - 1];

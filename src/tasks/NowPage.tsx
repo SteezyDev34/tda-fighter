@@ -3,7 +3,7 @@ import { shiftDate, today } from "../lib/storage";
 import { usePersisted } from "../nutrition/useNutrition";
 import { Gate, SyncLine } from "./parts";
 import { priorityRank, type CuTask } from "./types";
-import { dayOf, dueLabel, msOf, navigate, streak, useTasksState } from "./useTasks";
+import { dayOf, dueLabel, isOnHold, msOf, navigate, streak, useTasksState } from "./useTasks";
 import { OFFLINE_NOTE, offlineSteps } from "../lib/offline";
 
 interface Timer {
@@ -175,7 +175,7 @@ export function NowPage() {
 
   useEffect(() => t.ensureFresh(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const open = t.tasks.filter((x) => !x.closed && !x.parent && t.inFilter(x) && !skipped.includes(x.id));
+  const open = t.tasks.filter((x) => !x.closed && !isOnHold(x) && !x.parent && t.inFilter(x) && !skipped.includes(x.id));
   const chosen = open.find((x) => x.id === t.focusId);
   const fromTop3 = t.top3.map((id) => open.find((x) => x.id === id)).find(Boolean);
   const task = chosen ?? fromTop3 ?? [...open].sort(byUrgency)[0];

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { today } from "../lib/storage";
 import { PRIORITIES, type CuTask, type Domain } from "./types";
-import { dayOf, dueLabel, navigate, useTasksState } from "./useTasks";
+import { dayOf, dueLabel, isOnHold, navigate, useTasksState } from "./useTasks";
 
 /** Code screen, setup message or errors, then the screen itself. */
 export function Gate({ children }: { children: ReactNode }) {
@@ -111,6 +111,11 @@ export function TaskRow({ task, showList = true }: { task: CuTask; showList?: bo
             .flatMap((x, i) => (i ? [" · ", x] : [x]))}
         </span>
       </button>
+      {!task.closed && (
+        <button className="link" onClick={() => t.hold(task, !isOnHold(task))} aria-pressed={isOnHold(task)}>
+          {isOnHold(task) ? "Reprendre" : "Mettre en attente"}
+        </button>
+      )}
       <button
         className={starred ? "task-star on" : "task-star"}
         aria-label={starred ? "Retirer du top 3" : "Mettre dans le top 3 du jour"}
