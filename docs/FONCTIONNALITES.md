@@ -84,6 +84,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Une seule tâche affichée : celle choisie, sinon le top 3, sinon la plus urgente | ✅ |
 | Prochaine micro-étape mise en avant, sous-tâches à cocher | ✅ |
 | Minuteur focus 5 / 15 / 25 min, temps enregistré dans ClickUp | ✅ |
+| Mettre une tâche ClickUp « en attente » (statut « on hold » ou « en attente » de sa liste) depuis l'app, la sortir d'Aujourd'hui et de la Semaine, et la reprendre d'un tap | ✅ |
 | Bouton « Je bloque » : découper en micro-étapes (IA, ajoutées en sous-tâches), juste 5 minutes, reporter à demain, passer à une autre | 🧪 |
 | Si l'IA ne répond pas : micro-étapes types proposées quand même | ✅ |
 | Bouton « C'est fait » avec message d'encouragement et série | ✅ |

@@ -123,6 +123,21 @@ async function complete(taskId: string, done: boolean) {
   return toTask(await cu<RawTask>(`/task/${taskId}`, { method: "PUT", body: { status: target.status } }));
 }
 
+/** Names of a list's "on hold" status, in English or French. */
+const HOLD_NAMES = ["on hold", "en attente"];
+
+/** Puts a task on hold (its list's "on hold" status), or reopens it. */
+async function hold(taskId: string, on: boolean) {
+  if (!on) return complete(taskId, false);
+  const task = await cu<RawTask>(`/task/${taskId}`);
+  const list = await cu<{ statuses: { status: string }[] }>(`/list/${task.list.id}`);
+  const target = list.statuses.find((s) => HOLD_NAMES.includes(s.status.trim().toLowerCase()));
+  if (!target) {
+    throw new HttpError(409, "Cette liste n'a pas de statut « on hold » ni « en attente ». Ajoute-le dans ClickUp, puis réessaie.");
+  }
+  return toTask(await cu<RawTask>(`/task/${taskId}`, { method: "PUT", body: { status: target.status } }));
+}
+
 const PRIORITY = { urgent: 1, high: 2, normal: 3, low: 4 } as const;
 
 /**
@@ -149,6 +164,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     action: string;
     taskId?: string;
     done?: boolean;
+    hold?: boolean;
     listId?: string;
     name?: string;
     description?: string;
@@ -208,6 +224,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       case "complete":
         if (!body.taskId) throw new HttpError(400, "Tâche manquante.");
         return res.json({ task: await complete(body.taskId, body.done !== false) });
+      case "hold":
+        if (!body.taskId) throw new HttpError(400, "Tâche manquante.");
+        return res.json({ task: await hold(body.taskId, body.hold !== false) });
       case "update": {
         if (!body.taskId) throw new HttpError(400, "Tâche manquante.");
         const patch: Record<string, unknown> = {};

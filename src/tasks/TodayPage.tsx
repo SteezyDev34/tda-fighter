@@ -3,7 +3,7 @@ import { shiftDate, today } from "../lib/storage";
 import { CaptureBox } from "./CaptureBox";
 import { DomainFilter, Gate, SyncLine, TaskRow } from "./parts";
 import { priorityRank, type CuTask } from "./types";
-import { dayOf, streak, useTasksState } from "./useTasks";
+import { dayOf, isOnHold, streak, useTasksState } from "./useTasks";
 import { usePersisted } from "../nutrition/useNutrition";
 import { BUFFER, DEFAULT_HOURS, DEFAULT_MIN, estimateMin, FILL, fmtMin, weekday } from "./week";
 
@@ -35,7 +35,7 @@ export function TodayPage() {
   const d = today();
   const week = shiftDate(d, 7);
   const mine = t.tasks.filter((x) => !x.parent && t.inFilter(x));
-  const open = mine.filter((x) => !x.closed && !t.top3.includes(x.id));
+  const open = mine.filter((x) => !x.closed && !isOnHold(x) && !t.top3.includes(x.id));
   const top = t.top3.map((id) => t.tasks.find((x) => x.id === id)).filter((x): x is CuTask => !!x);
   const late = open.filter((x) => x.due && dayOf(x.due) < d).sort(byPriority);
   const todays = open.filter((x) => x.due && dayOf(x.due) === d).sort(byPriority);
@@ -45,7 +45,7 @@ export function TodayPage() {
   const doneToday = t.doneDays[d] ?? 0;
   const days = streak(t.doneDays);
   const [hours] = usePersisted<number[]>("week-hours", DEFAULT_HOURS);
-  const planned = [...top.filter((x) => !x.closed), ...late, ...todays];
+  const planned = [...top.filter((x) => !x.closed && !isOnHold(x)), ...late, ...todays];
   const needed = planned.reduce((s, x) => s + (estimateMin(x) ?? DEFAULT_MIN), 0) * BUFFER;
   const possible = (hours[weekday(d)] ?? 0) * 60 * FILL;
 

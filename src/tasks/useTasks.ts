@@ -23,6 +23,9 @@ export const dayOf = (ms: number) => {
 };
 
 /** Noon of a local day, in ms: ClickUp stores dates without time this way. */
+/** A task on hold: out of the Today and Week views, but not deleted. */
+export const isOnHold = (x: CuTask) => ["on hold", "en attente"].includes(x.status.trim().toLowerCase());
+
 export const msOf = (day: string) => new Date(`${day}T12:00:00`).getTime();
 
 export function useTasks() {
@@ -175,6 +178,16 @@ export function useTasks() {
       return r;
     });
 
+  const hold = (task: CuTask, on = true) =>
+    run(async () => {
+      const { task: updated } = await call<{ task: CuTask }>({ action: "hold", taskId: task.id, hold: on });
+      put(updated);
+      return updated;
+    }).then((r) => {
+      if (!r) put(task);
+      return r;
+    });
+
   const create = (listId: string, name: string, extra: { due?: number; priority?: Priority; parent?: string } = {}) =>
     run(async () => {
       const { task } = await call<{ task: CuTask }>({ action: "create", listId, name, ...extra });
@@ -263,6 +276,7 @@ export function useTasks() {
     toggleTop3,
     doneDays,
     complete,
+    hold,
     create,
     createProject,
     createList,
