@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { today } from "../lib/storage";
+import { shiftDate, today } from "../lib/storage";
 import { PRIORITIES, type CuTask, type Domain } from "./types";
-import { dayOf, dueLabel, isOnHold, navigate, useTasksState } from "./useTasks";
+import { dayOf, dueLabel, isOnHold, msOf, navigate, useTasksState } from "./useTasks";
 
 /** Code screen, setup message or errors, then the screen itself. */
 export function Gate({ children }: { children: ReactNode }) {
@@ -83,6 +83,7 @@ export function TaskRow({ task, showList = true }: { task: CuTask; showList?: bo
   const late = task.due && dayOf(task.due) < today();
   const prio = task.priority && task.priority !== "normal" ? PRIORITIES.find((p) => p.id === task.priority)?.label : "";
   const subtasks = t.tasks.filter((x) => x.parent === task.id);
+  const [moving, setMoving] = useState(false);
   return (
     <div className={task.closed ? "task-row done" : "task-row"}>
       <button
@@ -111,11 +112,18 @@ export function TaskRow({ task, showList = true }: { task: CuTask; showList?: bo
             .flatMap((x, i) => (i ? [" · ", x] : [x]))}
         </span>
       </button>
-      {!task.closed && (
-        <button className="link" onClick={() => t.hold(task, !isOnHold(task))} aria-pressed={isOnHold(task)}>
-          {isOnHold(task) ? "Reprendre" : "Mettre en attente"}
-        </button>
-      )}
+      <span className="task-actions">
+        {!task.closed && (
+          <>
+            <button className="link" onClick={() => setMoving(!moving)} aria-expanded={moving}>
+              Décaler
+            </button>
+            <button className="link" onClick={() => t.hold(task, !isOnHold(task))} aria-pressed={isOnHold(task)}>
+              {isOnHold(task) ? "Reprendre" : "Mettre en attente"}
+            </button>
+          </>
+        )}
+      </span>
       <button
         className={starred ? "task-star on" : "task-star"}
         aria-label={starred ? "Retirer du top 3" : "Mettre dans le top 3 du jour"}
@@ -124,6 +132,60 @@ export function TaskRow({ task, showList = true }: { task: CuTask; showList?: bo
       >
         {starred ? "★" : "☆"}
       </button>
+      {moving && <DueEditor task={task} onDone={() => setMoving(false)} />}
+    </div>
+  );
+}
+
+/** Monday after the given day (YYYY-MM-DD). */
+function nextMonday(day: string) {
+  const wd = new Date(`${day}T12:00:00`).getDay(); // 0 = dimanche
+  return shiftDate(day, ((8 - wd) % 7) || 7);
+}
+
+/** Moves a task to a chosen day: quick choices, a date field, or no date. */
+export function DueEditor({ task, onDone }: { task: CuTask; onDone?: () => void }) {
+  const t = useTasksState();
+  const d = today();
+  const [day, setDay] = useState(task.due ? dayOf(task.due) : shiftDate(d, 1));
+  const [error, setError] = useState("");
+  const moveTo = async (target: string | null) => {
+    setError("");
+    try {
+      await t.update(task, { due: target ? msOf(target) : null });
+      onDone?.();
+    } catch {
+      setError("ClickUp n'a pas pris le changement. Réessaie.");
+    }
+  };
+  const quick = [
+    { label: "Demain", day: shiftDate(d, 1) },
+    { label: "Lundi prochain", day: nextMonday(d) },
+    { label: "Dans 1 semaine", day: shiftDate(d, 7) },
+  ];
+  return (
+    <div className="task-due-editor stack tight">
+      <span className="small muted">Décaler « {task.name} » au…</span>
+      <div className="row wrap">
+        {quick.map((q) => (
+          <button key={q.label} className="chip" onClick={() => moveTo(q.day)}>{q.label}</button>
+        ))}
+      </div>
+      <form
+        className="row wrap"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (day) moveTo(day);
+        }}
+      >
+        <input type="date" value={day} min={d} onChange={(e) => setDay(e.target.value)} aria-label="Nouvelle date" />
+        <button type="submit" className="primary" disabled={!day}>Décaler à cette date</button>
+      </form>
+      <div className="row wrap">
+        {task.due && <button className="link" onClick={() => moveTo(null)}>Retirer la date</button>}
+        {onDone && <button className="link" onClick={onDone}>Annuler</button>}
+      </div>
+      {error && <p className="error">{error}</p>}
     </div>
   );
 }

@@ -161,7 +161,7 @@ textarea { padding: 12px; border-radius: 12px; border: 2px solid var(--line); ba
 .m0 { margin: 0; }
 
 /* Tasks */
-.task-row { display: grid; grid-template-columns: 2.5rem 1fr 2.5rem; align-items: center; gap: 4px; border-top: 1px solid var(--line); padding: 4px 0; }
+.task-row { display: grid; grid-template-columns: 2.5rem 1fr auto 2.5rem; align-items: center; gap: 4px; border-top: 1px solid var(--line); padding: 4px 0; }
 .card > .task-row:first-of-type { border-top: 0; }
 .task-check { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; border: 2px solid var(--muted); background: none; color: var(--accent-ink); }
 .task-check.checked { background: var(--ok); border-color: var(--ok); }
@@ -170,6 +170,10 @@ textarea { padding: 12px; border-radius: 12px; border: 2px solid var(--line); ba
 .task-row.done .task-name { text-decoration: line-through; color: var(--muted); }
 .task-star { background: none; padding: 0; font-size: 1.3rem; color: var(--muted); }
 .task-star.on { color: #f0a400; }
+.task-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.task-actions .link { padding: 4px 2px; font-size: 0.85rem; }
+.task-due-editor { grid-column: 1 / -1; padding: 8px 10px 10px; border-radius: 12px; background: var(--soft); }
+.task-due-editor input[type="date"] { flex: 1; min-width: 9rem; }
 .late { color: var(--error); }
 .prio.urgent { color: var(--error); font-weight: 700; }
 .prio.high { color: #d97706; font-weight: 700; }

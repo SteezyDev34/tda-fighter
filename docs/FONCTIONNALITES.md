@@ -90,7 +90,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Prochaine micro-étape mise en avant, sous-tâches à cocher | ✅ |
 | Minuteur focus 5 / 15 / 25 min, temps enregistré dans ClickUp | ✅ |
 | Mettre une tâche ClickUp « en attente » (statut « on hold » ou « en attente » de sa liste) depuis l'app, la sortir d'Aujourd'hui et de la Semaine, et la reprendre d'un tap | ✅ |
-| Bouton « Je bloque » : découper en micro-étapes (IA, ajoutées en sous-tâches), juste 5 minutes, reporter à demain, passer à une autre | 🧪 |
+| Bouton « Je bloque » : découper en micro-étapes (IA, ajoutées en sous-tâches), juste 5 minutes, reporter à demain, décaler à une date précise, passer à une autre | 🧪 |
 | Si l'IA ne répond pas : micro-étapes types proposées quand même | ✅ |
 | Bouton « C'est fait » avec message d'encouragement et série | ✅ |
 
@@ -102,6 +102,7 @@ Reliée à ClickUp : les tâches viennent de ClickUp et chaque changement y est 
 | Choix de la destination : l'IA range, projet existant, nouveau projet (dossier ClickUp + liste « Tâches ») ou nouvelle liste | ✅ |
 | Top 3 du jour (3 maximum) | ✅ |
 | Tâches en retard, pour aujourd'hui, cette semaine, sans date, plus tard | ✅ |
+| Décaler une tâche à une date choisie (bouton « Décaler » sur chaque tâche, aussi dans Projets) : demain, lundi prochain, dans 1 semaine, une date au calendrier, ou retirer la date ; enregistré comme échéance dans ClickUp | ✅ |
 | Compteur de tâches faites aujourd'hui et série de jours | ✅ |
 | Filtre Tout / Pro / Perso | ✅ |
 

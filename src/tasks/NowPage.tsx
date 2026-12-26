@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { shiftDate, today } from "../lib/storage";
 import { usePersisted } from "../nutrition/useNutrition";
-import { Gate, SyncLine } from "./parts";
+import { DueEditor, Gate, SyncLine } from "./parts";
 import { priorityRank, type CuTask } from "./types";
 import { dayOf, dueLabel, isOnHold, msOf, navigate, streak, useTasksState } from "./useTasks";
 import { OFFLINE_NOTE, offlineSteps } from "../lib/offline";
@@ -109,6 +109,7 @@ function Blocked({
   const [steps, setSteps] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [moving, setMoving] = useState(false);
   const existing = t.tasks.filter((x) => x.parent === task.id).map((x) => x.name);
 
   const split = async () => {
@@ -160,6 +161,8 @@ function Blocked({
       <button onClick={split} disabled={busy}>{busy ? "Découpage…" : "✂️ Découper en micro-étapes"}</button>
       <button onClick={onFiveMinutes}>⏱️ Juste 5 minutes, pour démarrer</button>
       <button onClick={() => t.update(task, { due: msOf(shiftDate(today(), 1)) }).then(onSkip)}>📅 Reporter à demain</button>
+      <button onClick={() => setMoving(!moving)} aria-expanded={moving}>🗓️ Décaler à une date précise</button>
+      {moving && <DueEditor task={task} onDone={() => { setMoving(false); onSkip(); }} />}
       <button onClick={onSkip}>🔀 Passer à une autre tâche</button>
       {error && <p className="error">{error}</p>}
     </div>
