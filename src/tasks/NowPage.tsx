@@ -163,6 +163,7 @@ function Blocked({
       <button onClick={() => t.update(task, { due: msOf(shiftDate(today(), 1)) }).then(onSkip)}>📅 Reporter à demain</button>
       <button onClick={() => setMoving(!moving)} aria-expanded={moving}>🗓️ Décaler à une date précise</button>
       {moving && <DueEditor task={task} onDone={() => { setMoving(false); onSkip(); }} />}
+      <button onClick={() => t.hold(task).then((r) => r && onSkip())}>⏸️ Mettre en attente (pas maintenant)</button>
       <button onClick={onSkip}>🔀 Passer à une autre tâche</button>
       {error && <p className="error">{error}</p>}
     </div>
