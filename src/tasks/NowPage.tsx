@@ -160,6 +160,7 @@ function Blocked({
       <button onClick={split} disabled={busy}>{busy ? "Découpage…" : "✂️ Découper en micro-étapes"}</button>
       <button onClick={onFiveMinutes}>⏱️ Juste 5 minutes, pour démarrer</button>
       <button onClick={() => t.update(task, { due: msOf(shiftDate(today(), 1)) }).then(onSkip)}>📅 Reporter à demain</button>
+      <button onClick={() => t.hold(task).then((r) => r && onSkip())} disabled={busy}>⏸️ Mettre en attente</button>
       <button onClick={onSkip}>🔀 Passer à une autre tâche</button>
       {error && <p className="error">{error}</p>}
     </div>
